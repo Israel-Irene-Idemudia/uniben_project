@@ -1,0 +1,15 @@
+# Versioned practice rewards
+
+Approved source: Release 2 v1 XP amendment in DECISIONS.md. The existing completed/all-answers/snapshot/deadline checks remain authoritative, including zero-percent scores. No score threshold, retroactive entitlement or competitive reward was added.
+
+`xp.PracticeRewardPolicy` is an append-only per-university reviewed schedule. Version 1 defaults are constrained to 10 XP and six positive rewarded sessions daily. Future versions must increase both version and effective timestamp; cutovers use an explicitly reviewed IANA timezone and university-local midnight. No policy is seeded. `practice_rewards_v1` is seeded OFF. The existing active XPRule remains the emergency kill switch, but its legacy amount/cap/diminishing fields are ignored for an effective v1 award and never modified.
+
+For a selected v1 cohort, missing effective policy/university fails closed. Without rollout the existing legacy contract remains. Once a student has any versioned award, disabling/removing cohort selection stops new practice rewards rather than allowing a downgrade to legacy caps. Replays retain original results. Flag rollback is not a history rewrite. University transfers/day-timezone changes need explicit rollout review; scheduled timezone changes are rejected until a cap-window migration is approved.
+
+Every new v1 ledger row stores the policy ID/version/hash, timezone, base amount and count cap. All positive awards for the practice action within that local day count, including any legacy awards made earlier in a staged rollout; zero rows do not consume slots. No partial/diminished v1 payment. The seventh eligible submission writes a zero ledger row so a later-day retry cannot earn. User-row locking serializes cap checks on PostgreSQL. Same source with a different key reuses its original award; existing session and ledger idempotency remain intact. No backfill or historical repricing occurs.
+
+## Review and scheduling
+
+Use only a separately verified intended environment; normal manage.py loads its configuration. First run `schedule_practice_rewards` without `--execute`, supplying `--university-id`, `--version`, `--day-timezone` and an aware `--effective-from` local-midnight timestamp. This prints the legacy snapshot and proposed diff without writing. Review actual administrator settings, timezone/cohort and midnight cutover. With `xp.schedule_practice_rewards`, schedule using `--execute --actor-id ... --reason ... --expected-legacy '<exact JSON from preview>'`. A changed legacy snapshot rejects scheduling; an audit row records the exact reconciliation. This does not turn the flag on. Admin exposes policies read-only.
+
+Release acceptance and staging validation must precede production flag activation or shared migrations. Historical migration 0002, administrator-edited rules, existing results and ledger rows stay intact. PostgreSQL race tests must actually pass on the guarded isolated PostgreSQL target before concurrency acceptance; SQLite does not supply that evidence.

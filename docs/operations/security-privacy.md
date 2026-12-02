@@ -1,0 +1,23 @@
+# Release 1 security and privacy checklist (7.9)
+
+**Engineering preparation, not NDPA/legal approval or production certification.** Human privacy-notice review and Israel/Javin signatures remain required by NFR-SEC3/5. Do not publish a notice with unresolved identities, purposes, retention or rights-contact details.
+
+## Automated evidence
+
+`python manage.py release_security` reports configuration booleans and fails for unresolved checks, never printing the secret, hosts or connection strings and never changing settings. Use only an authorised isolated configuration. It checks DEBUG, development secrets, explicit hosts, HTTPS redirect, secure cookies, HSTS, CORS, test hashers, root DEBUG logging and per-process cache risks. A green result is not full production security approval; proxy/TLS trust, permissions, alerts and host-specific settings need inspection. No production configuration was accessed.
+
+`python -m tools.release.scan_tracked` is an offline tracked-source detector. It reports path/category/line, never matched credentials. It refuses to read .env/credential/database/upload paths and marks them for private review; it is not permission to open those files or an exhaustive secrets detector. New commits also use an explicit staged-file allowlist and credential-signature checks. Existing unrelated logs/PDF uploads remain excluded. Do not commit scan output containing private filenames without review.
+
+The local `pip check` passed (no broken requirements). This is dependency consistency, **not a vulnerability audit**. pip-audit is not installed; a complete current advisory scan and patched dependency-lock rehearsal remain open. requirements.txt still pins Django 5.2.6 and contains unpinned dependencies. The [official October 2025 security advisory](https://www.djangoproject.com/weblog/2025/oct/01/security-releases/) establishes that later 5.2 security patches exist (MySQL/MariaDB alias injection and archive traversal); this is not a claim those paths are exploitable in this PostgreSQL application. Inventory the deployed lock, review all applicable current upstream advisories and rehearse compatible updates before release. No dependency version or running environment was silently changed.
+
+## Human and staging checklist
+
+The read-only OSV batch advisory attempt could not complete: sandbox network access failed with URLError, and the authorised external retry ended with RemoteDisconnected. No packages were installed or modified. In accordance with the two-approach debugging limit, no repeated queries were attempted. A complete advisory report and update rehearsal remain a recorded blocker, not a clean vulnerability result. The upstream Django advisory above was verified independently through its official page.
+
+- Verify actual DEBUG/secret/HTTPS/proxy/cookie/HSTS/host/CORS configuration, provider IAM/DB/bucket isolation, encryption, backup access and log redaction. Repository root logging is DEBUG and the global legacy permission default differs from v1; confirm effective deployed settings and audit legacy surfaces separately. Do not change legacy API permissions globally without client compatibility review.
+- Exercise auth/revocation/handoff/reset and lockout; awards/caps/replays/spending; competitive clock/key secrecy; owner/uni isolation; staff/custom moderation permissions, warning-versus-private-evidence separation, suspended-owner appeals and immutable audits. Review old Past Questions bank responses with Javin before route switches. Disabled policies remain disabled.
+- Review admin exposure/deletion/role grants, imported content rights, uploads/object ACLs, job/admin/metrics access and failure logs. Confirm no credentials, raw answers or private case details enter telemetry or alerts.
+- Prepare the actual notice with the operator's identity/contact, collected account/profile/learning/progression/inbox/device data, each purpose, visibility default and sharing/processor fact. Include existing private export/contact paths and an approved process for access/correction/deletion requests; do not promise automatic deletion of protected ledgers/audits or invent retention durations. Describe analytics minimisation and account/device notification choices accurately. Location remains off; no location collection/sharing is enabled by this release work.
+- Have the authorised human reviewer assess the notice against NDPA 2023, record requested corrections, review date/scope and signatures privately. Agree dependency-update cadence, incident owner, evidence retention and privacy-request handling. Existing code tests are not legal review.
+
+Until these are demonstrated, 7.9 and release approval remain pending even if engineering tests pass.

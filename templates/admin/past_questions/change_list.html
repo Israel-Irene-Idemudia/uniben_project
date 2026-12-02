@@ -1,0 +1,2 @@
+{% extends "admin/change_list.html" %}
+{% block object-tools-items %}{{ block.super }}{% if has_add_permission %}<li><a href="{% url 'admin:past_questions_import' %}">Import Past Questions CSV</a></li>{% endif %}{% endblock %}

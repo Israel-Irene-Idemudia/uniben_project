@@ -1,0 +1,29 @@
+# Verified student welcome and daily rewards
+
+Source: owner completion-policy approval in DECISIONS.md. Default welcome 50 XP once; default daily return 5 XP once per university-local day after welcome day. Amounts live in immutable reviewed per-university StudentRewardPolicy versions. No policy is seeded. Flags student_verification and student_return_rewards_v1 are seeded OFF. Production activation and existing-user production backfill require release approval.
+
+## Verification and privacy
+
+Email proof uses a high-entropy token sent only by email, a SHA-256 token digest in the database, 15-minute expiry, single use, account ownership/current-email binding and a persistent 60-second resend interval. API writes require idempotency keys and authentication; verification routes use the auth throttle. No token, email, matric number or identity reference is placed in responses/audit metadata. Configure the approved mail transport separately; tests use local-memory mail, not live delivery.
+
+University affiliation is separate from profile selection/email proof. A reviewer with accounts.verify_student_affiliation must be active and belong to the same university (superuser exception). Review accepts validated_student_id or manual evidence, including students awaiting matriculation, with a stable registrar identity reference; staff must actually validate the evidence outside the backend. There is no invented live university-registry integration. Only keyed fingerprints of identity evidence persist. Provision STUDENT_VERIFICATION_HASH_KEY securely (at least 32 characters); no default key or .env change is supplied. Rotation needs a separately rehearsed fingerprint migration.
+
+Duplicate email or cross-account identity claims prevent rewards. Second duplicate affiliation attempts retain evidence and do not approve the second account; existing claimant becomes ineligible too. Suspicious-account holds/revocation are explicit authorized audited reviews, never automatic bans. Releasing a hold does not override duplicate evidence. Every check rereads current active account/email/university/affiliation. A changed email must be proved again. University transfer invalidates old affiliation; welcome remains once per account across universities. Fingerprint/evidence retention and duplicate-resolution corrections require privacy/operational acceptance; no raw identity-document archive is introduced.
+
+## Award and historical compatibility
+
+Ledger writes occur only in xp.services under a user-row lock and transaction. Claim amounts come from the effective policy, never HTTP data. Canonical once-per-user welcome key and once-per-local-date daily key prevent farming/retries. Successful email/affiliation review can issue welcome only for eligible new students when flags/policy permit; it does not issue daily XP. Daily requires explicit authenticated check-in. There is no retroactive daily award. Lifetime/balance/profile mirror increase consistently.
+
+Existing means joined before the scheduled policy record was created. Such accounts cannot receive a new welcome through ordinary verification/check-in: they require the audited plan execution. Other historical XP never disqualifies them. Known legacy welcome-like reason codes trigger review, not guessed equivalence. A reviewer uses review_welcome to recognize an owned positive historical ledger entry as equivalent or explicitly record no equivalent after private review. Unknown historical naming must be inspected during cohort review; the heuristic is not proof that no equivalent exists. Equivalent awards are not topped up or repriced.
+
+Canonical welcome/daily action codes are excluded from the shared live/new-archive personal and legacy collective scoring SQL. Explicitly recognized equivalent awards are excluded too. Previously stored closed archives remain unchanged. New D-18 activity and tournament engines must use verified learning/competition proofs, never general XP totals. The generic award_xp entry point rejects canonical welcome/daily actions so callers cannot bypass verification.
+
+## Operator workflow
+
+Use an isolated intended environment; ordinary manage.py loads its configured database/mail. student_reward_policy defaults to preview; supply university-id/version/day-timezone/effective-from and review the proposed amounts. Scheduling requires --execute, --actor-id and --reason, xp.manage_student_rewards permission, and a future local-midnight cutover. It does not enable flags. Timezone changes require separate cap/day migration review.
+
+welcome_backfill --university-id N --actor-id N --reason ... is a dry run of awards: it persists an immutable private plan and audit record, never XP. It reports counts, plan ID and hash, not student identities. Inspect candidate states and owned legacy ledgers privately; review duplicates, holds and possible equivalent welcome awards. Use review_welcome only after evidence review. Generate a fresh plan after any relevant review change.
+
+After explicit environment/cohort approval, execute with --execute --plan-id N --expected-hash ... --actor-id N --approval-reference .... Execution rechecks the exact verification/policy stamp and eligibility under user locking, skips changed/unverified/held accounts, and never awards daily XP. Completed per-user awards/audits survive interruption and retries are idempotent. No production backfill was executed during development. Plans contain private user IDs and must stay out of Git/public artifacts.
+
+Deletion invalidates email proof and affiliation, removes email challenges and keeps only restricted keyed identity/ledger evidence; no reward can follow deletion. Own export includes verification state without hashes or other students' evidence. PostgreSQL row-lock races, actual email delivery and restored-copy backfill reconciliation remain release acceptance requirements.

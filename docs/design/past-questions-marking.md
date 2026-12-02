@@ -1,0 +1,7 @@
+# Phase 5.6 disabled theory foundation
+
+BE-08.5 and DATA-07 require a MarkingTask record, while D-7 keeps theory off until its marking workflow is decided. The additive model reserves a protected link to an issued theory Answer, created time and pending state only. It deliberately defines no marker assignment/cardinality policy, AI provider, score, approval, finalisation or publication workflow. The database cannot transition a task out of pending. Model validation rejects tasks for objective snapshots. The shared admin is read-only, with no creation, editing, deletion or assignment action. No API/service currently creates or processes tasks, and no tasks are seeded.
+
+Both theory and mixed session configuration remain rejected in practice and competitive modes. The shared scorer additionally refuses a theory snapshot, even if a private stored record was forged or introduced outside supported APIs; failed finalisation rolls back results and any attempted practice XP. No theory score can be official through the objective path. Existing legacy question content and attempts are unchanged.
+
+This is a disabled data foundation, not approval or completion of the D-7 workflow. Authorised marker roles, routing/assignment, marking guide snapshots, review/appeal steps, final-score publication and any AI assistance require the owner's D-7 decision. Later work can extend this model additively. No production/shared migration or external AI call is made here.

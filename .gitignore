@@ -1,0 +1,40 @@
+
+# Environment variables
+.env
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Database files
+db.sqlite3
+db.sqlite3-journal
+
+# Static and media files (collected by Django)
+/staticfiles/
+/media/
+
+# Local logs
+*.log
+.recovery/
+
+# Certificates and keys
+*.pem
+*.key
+*.crt
+
+# Virtual environments
+venv/
+.venv/
+
+# SQLite files (the test runner creates test_db.sqlite3)
+*.sqlite3
+
+# Env files (keep the template)
+.env.*
+!.env.example
+
+.env*
+!.env.example
+.transfer-local.sqlite3
+.transfer-local-media/

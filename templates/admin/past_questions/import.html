@@ -1,0 +1,6 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<p>Creates new, unlinked questions with unreviewed rights metadata. No existing questions or exam links are replaced.</p>
+<p>Required CSV columns: text, qtype, marks, options (JSON text array), correct_indices (JSON zero-based index array). Optional: topic, difficulty, source_reference, explanation. Objective types only. Maximum 2 MiB / 1000 rows.</p>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<input type="submit" value="Validate and import"></form>
+{% endblock %}
